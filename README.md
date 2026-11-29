@@ -181,6 +181,8 @@ Useful commands:
 
 Theme styles are split into component files in `assets/css/theme/*.css` and concatenated to `/css/theme.css` at build time.
 
+Theme scripts live in `assets/js/*.js` and are concatenated, minified and fingerprinted into a single `/js/papercut.min.<hash>.js` by Hugo (no Node step needed). To override a script from your site, put a file with the same name in your site's `assets/js/`.
+
 When working on theme markup/classes, run Tailwind build before `hugo -s exampleSite`.
 
 ## Theme shortcodes

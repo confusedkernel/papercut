@@ -124,8 +124,6 @@
 {{ $latteChroma := resources.Get "css/latte-chroma-style.css" }}
 {{ $mochaChroma := resources.Get "css/mocha-chroma-style.css" }}
 {{ $tailwindCSS := resources.Get "css/tailwind.css" }}
-{{ $searchCoreJS := resources.Get "js/search-core.js" | fingerprint }}
-{{ $searchToggleJS := resources.Get "js/search-toggle.js" | fingerprint }}
 {{ $searchEnabled := true }}
 {{ with .Site.Params.search }}
   {{ if isset . "enable" }}
@@ -183,24 +181,25 @@
   })();
 </script>
 
-<script defer src="{{ "js/utils.js" | relURL }}"></script>
-<script defer src="{{ "js/theme-switcher.js" | relURL }}"></script>
-<script defer src="{{ "js/code-blocks.js" | relURL }}"></script>
+{{/* All theme scripts ship as one minified, fingerprinted bundle. Order matters:
+     utils.js first (shared helpers), search-core.js before search-toggle.js.
+     Each script no-ops on pages without its markup. FlexSearch stays a separate
+     (deferred, earlier) tag so it can come from a CDN or a site-local path. */}}
+{{ $jsNames := slice "utils" "theme-switcher" "code-blocks" }}
+{{ if $searchEnabled }}
+  {{ $jsNames = $jsNames | append (slice "search-core" "search-toggle") }}
+{{ end }}
+{{ $jsNames = $jsNames | append (slice "toc-active" "toc-collapse" "heading-links" "card-interactions" "header-divider" "header-collapse" "mobile-nav" "reading-progress") }}
+{{ $jsFiles := slice }}
+{{ range $jsNames }}
+  {{ $jsFiles = $jsFiles | append (resources.Get (printf "js/%s.js" .)) }}
+{{ end }}
+{{ $themeJS := $jsFiles | resources.Concat "js/papercut.js" | minify | fingerprint }}
+
 {{ if $searchEnabled }}
   <script defer src="{{ $flexsearchSrc }}"></script>
-  <script defer src="{{ $searchCoreJS.RelPermalink }}"></script>
-  <script defer src="{{ $searchToggleJS.RelPermalink }}"></script>
 {{ end }}
-<script defer src="{{ "js/toc-active.js" | relURL }}"></script>
-<script defer src="{{ "js/toc-collapse.js" | relURL }}"></script>
-<script defer src="{{ "js/heading-links.js" | relURL }}"></script>
-<script defer src="{{ "js/card-interactions.js" | relURL }}"></script>
-<script defer src="{{ "js/header-divider.js" | relURL }}"></script>
-<script defer src="{{ "js/header-collapse.js" | relURL }}"></script>
-<script defer src="{{ "js/mobile-nav.js" | relURL }}"></script>
-{{ if partial "reading-progress-enabled.html" . }}
-  <script defer src="{{ "js/reading-progress.js" | relURL }}"></script>
-{{ end }}
+<script defer src="{{ $themeJS.RelPermalink }}" integrity="{{ $themeJS.Data.Integrity }}"></script>
 
 <link
   id="chroma-theme"

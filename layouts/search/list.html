@@ -70,7 +70,7 @@
   </section>
 
   {{ $index := partial "search-index-resource.html" .Site }}
-  {{ $searchPageJS := resources.Get "js/search-page.js" | fingerprint }}
+  {{ $searchPageJS := resources.Get "js/search-page.js" | minify | fingerprint }}
   <div
     id="search-page"
     data-search-index-url="{{ $index.RelPermalink }}"
