@@ -37,6 +37,18 @@
     }
   }
 
+  // Keep mobile browser chrome in step with the page background, including
+  // a manual override and any --bg customised in custom.css.
+  function applyThemeColor() {
+    var bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    if (!bg) {
+      return;
+    }
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.setAttribute("content", bg);
+    });
+  }
+
   function applyTheme(theme) {
     if (theme === "light" || theme === "dark") {
       document.documentElement.setAttribute("data-theme", theme);
@@ -51,6 +63,7 @@
     });
 
     applyCodeTheme(theme);
+    applyThemeColor();
   }
 
   function saveTheme(theme) {
@@ -84,6 +97,7 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
       if (getSavedTheme() === "system") {
         applyCodeTheme("system");
+        applyThemeColor();
       }
     });
   }

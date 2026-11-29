@@ -131,11 +131,47 @@
     input.addEventListener("input", function () {
       open();
     });
+    function resultLinks() {
+      if (panel.hidden || resultsNode.hidden) {
+        return [];
+      }
+      return Array.prototype.slice.call(resultsNode.querySelectorAll(".search-result"));
+    }
+
     input.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         event.preventDefault();
         close(true);
         input.blur();
+      } else if (event.key === "ArrowDown") {
+        var links = resultLinks();
+        if (links.length) {
+          event.preventDefault();
+          links[0].focus({ preventScroll: true });
+        }
+      }
+    });
+    resultsNode.addEventListener("keydown", function (event) {
+      var links = resultLinks();
+      var index = links.indexOf(document.activeElement);
+      if (index < 0) {
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        var next = event.key === "ArrowDown" ? index + 1 : index - 1;
+        if (next < 0) {
+          input.focus({ preventScroll: true });
+        } else {
+          links[Math.min(links.length - 1, next)].focus({ preventScroll: true });
+        }
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        links[event.key === "Home" ? 0 : links.length - 1].focus({ preventScroll: true });
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        input.focus({ preventScroll: true });
+        close(false);
       }
     });
     form.addEventListener("submit", function (event) {
@@ -153,5 +189,43 @@
         close(false);
       }
     });
+  });
+
+  // Global shortcut: "/" or Cmd/Ctrl+K focuses the search that is visible at the
+  // current breakpoint (desktop header search, or the one in the mobile menu).
+  function isTypingTarget(node) {
+    if (!node || !node.tagName) {
+      return false;
+    }
+    var tag = node.tagName.toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || node.isContentEditable;
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.defaultPrevented || event.altKey) {
+      return;
+    }
+    var isSlash = event.key === "/" && !event.metaKey && !event.ctrlKey;
+    var isCmdK = (event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey) && !event.shiftKey;
+    if (!isSlash && !isCmdK) {
+      return;
+    }
+    if (isSlash && isTypingTarget(event.target)) {
+      return;
+    }
+
+    var desktop = document.querySelector(".header-search-desktop [data-search-input]");
+    var target = desktop && desktop.closest(".header-search-desktop").offsetParent !== null ? desktop : null;
+    if (!target) {
+      var menu = document.querySelector(".mobile-nav");
+      target = menu && menu.querySelector("[data-search-input]");
+      if (!target) {
+        return;
+      }
+      menu.open = true;
+    }
+    event.preventDefault();
+    target.focus({ preventScroll: true });
+    target.select();
   });
 })();
