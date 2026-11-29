@@ -138,6 +138,18 @@
       return Array.prototype.slice.call(resultsNode.querySelectorAll(".search-result"));
     }
 
+    // Focus a result and scroll only the results list (never the page) so it stays visible.
+    function focusResult(link) {
+      link.focus({ preventScroll: true });
+      var listRect = resultsNode.getBoundingClientRect();
+      var linkRect = link.getBoundingClientRect();
+      if (linkRect.top < listRect.top) {
+        resultsNode.scrollTop -= listRect.top - linkRect.top;
+      } else if (linkRect.bottom > listRect.bottom) {
+        resultsNode.scrollTop += linkRect.bottom - listRect.bottom;
+      }
+    }
+
     input.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -147,7 +159,7 @@
         var links = resultLinks();
         if (links.length) {
           event.preventDefault();
-          links[0].focus({ preventScroll: true });
+          focusResult(links[0]);
         }
       }
     });
@@ -163,11 +175,11 @@
         if (next < 0) {
           input.focus({ preventScroll: true });
         } else {
-          links[Math.min(links.length - 1, next)].focus({ preventScroll: true });
+          focusResult(links[Math.min(links.length - 1, next)]);
         }
       } else if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
-        links[event.key === "Home" ? 0 : links.length - 1].focus({ preventScroll: true });
+        focusResult(links[event.key === "Home" ? 0 : links.length - 1]);
       } else if (event.key === "Escape") {
         event.preventDefault();
         input.focus({ preventScroll: true });
