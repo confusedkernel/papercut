@@ -81,14 +81,9 @@
             {{ else }}
               <p class="text-sm leading-relaxed text-[var(--muted)]">{{ .Summary }}</p>
             {{ end }}
-            <div class="mt-auto">
-              <a
-                class="text-xs uppercase tracking-[0.12em] text-[var(--muted)] underline-offset-4 hover:underline"
-                href="{{ .RelPermalink }}"
-              >
-                Read
-              </a>
-            </div>
+            {{ with .ReadingTime }}
+              <p class="mt-auto text-[0.7rem] uppercase tracking-[0.12em] text-[var(--muted)]">{{ . }} min read</p>
+            {{ end }}
           </article>
         {{ end }}
       </div>
