@@ -161,6 +161,19 @@ coverOffsetX = "50%"
 - When `cover` is not set, papercut uses `params.fallbackImage` (or `/images/papercut-fallback.svg`)
 - Snake case variants are also supported: `cover_scale`, `cover_offset_y`, `cover_offset_x`
 
+Window-style covers (optional): use a plain screenshot as `cover` and let papercut draw it as an app window, with rounded corners, a hairline border, and a drop shadow, anchored to the top of the card:
+
+```toml
+cover = "/images/my-app.png"
+coverStyle = "window"
+```
+
+- Set `params.projectCoverStyle = "window"` to make it the default for every project; a page can opt out with `coverStyle = "plain"`
+- `coverScale` / `coverOffsetX` / `coverOffsetY` are ignored in window style
+- Override the look with the CSS variables `--cover-window-radius`, `--cover-window-border`, and `--cover-window-shadow`
+- The fallback image is never drawn as a window
+- Snake case variants are also supported: `cover_style`, `project_cover_style`
+
 ## Code blocks and syntax highlighting
 
 papercut uses Hugo's built-in Chroma highlighter for fenced code blocks. If your site config already defines `[markup.highlight]`, keep your existing values.

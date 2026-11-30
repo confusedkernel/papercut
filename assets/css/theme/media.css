@@ -27,6 +27,21 @@
   }
 }
 
+/* Window style: a plain screenshot drawn as a rounded, shadowed app window.
+   Padding is a % of the frame width so the inset scales with the card. */
+.project-cover-frame--window {
+  padding: 3.5% 3.5% 0;
+}
+
+.project-cover-frame--window .project-cover-image {
+  height: auto;
+  object-fit: fill;
+  transform: none;
+  border: 1px solid var(--cover-window-border);
+  border-radius: var(--cover-window-radius, 6px);
+  box-shadow: var(--cover-window-shadow);
+}
+
 .about-avatar {
   margin: 0;
   width: 4rem;

@@ -245,30 +245,30 @@
   transition: color 160ms ease, opacity 160ms ease;
 }
 
-.search-result:hover,
-.search-result:focus-visible {
+.search-result:not(.search-result--compact):hover,
+.search-result:not(.search-result--compact):focus-visible {
   outline: 0;
   background: var(--hover-bg);
   transform: translateY(-1px);
   box-shadow: var(--card-hover-shadow);
 }
 
-.search-result--compact:hover,
+/* Popover results are highlighted only via .is-active, which search-toggle.js
+   moves between mouse hover and arrow-key focus, so there is never more than one. */
 .search-result--compact:focus-visible {
-  transform: none;
-  box-shadow: none;
+  outline: 0;
+}
+
+.search-result--compact.is-active {
   background: var(--fg);
 }
 
-.search-result--compact:hover .search-result__title,
-.search-result--compact:focus-visible .search-result__title {
+.search-result--compact.is-active .search-result__title {
   color: var(--bg);
 }
 
-.search-result--compact:hover .search-result__meta,
-.search-result--compact:hover .search-result__excerpt,
-.search-result--compact:focus-visible .search-result__meta,
-.search-result--compact:focus-visible .search-result__excerpt {
+.search-result--compact.is-active .search-result__meta,
+.search-result--compact.is-active .search-result__excerpt {
   color: var(--bg);
   opacity: 0.72;
 }

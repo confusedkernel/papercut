@@ -138,8 +138,25 @@
       return Array.prototype.slice.call(resultsNode.querySelectorAll(".search-result"));
     }
 
+    // One highlighted result at a time, shared by mouse and keyboard: `.is-active`
+    // is the only thing that styles a highlighted popover result (see chrome.css).
+    function activeResult() {
+      return resultsNode.querySelector(".search-result.is-active");
+    }
+
+    function setActive(link) {
+      var current = activeResult();
+      if (current && current !== link) {
+        current.classList.remove("is-active");
+      }
+      if (link) {
+        link.classList.add("is-active");
+      }
+    }
+
     // Focus a result and scroll only the results list (never the page) so it stays visible.
     function focusResult(link) {
+      setActive(link);
       link.focus({ preventScroll: true });
       var listRect = resultsNode.getBoundingClientRect();
       var linkRect = link.getBoundingClientRect();
@@ -150,39 +167,96 @@
       }
     }
 
+    function backToInput() {
+      setActive(null);
+      input.focus({ preventScroll: true });
+    }
+
+    // Arrow keys move from the highlighted result, whether the keyboard or the mouse
+    // put the highlight there. With nothing highlighted, ArrowDown starts at the top.
+    function step(direction) {
+      var links = resultLinks();
+      if (!links.length) {
+        return false;
+      }
+      var index = links.indexOf(activeResult());
+      if (index < 0) {
+        index = links.indexOf(document.activeElement);
+      }
+      if (index < 0) {
+        if (direction < 0) {
+          return false;
+        }
+        focusResult(links[0]);
+        return true;
+      }
+      var next = index + direction;
+      if (next < 0) {
+        backToInput();
+      } else {
+        focusResult(links[Math.min(links.length - 1, next)]);
+      }
+      return true;
+    }
+
+    // Mouse movement takes the highlight back. Ignore mousemove events where the
+    // pointer didn't actually move (browsers fire them when the list scrolls under
+    // a still cursor), so keyboard scrolling doesn't hand the highlight back.
+    var lastPointer = null;
+    resultsNode.addEventListener("mousemove", function (event) {
+      if (lastPointer && lastPointer.x === event.clientX && lastPointer.y === event.clientY) {
+        return;
+      }
+      lastPointer = { x: event.clientX, y: event.clientY };
+      var link = event.target.closest(".search-result");
+      if (!link || link === activeResult()) {
+        return;
+      }
+      setActive(link);
+      // Keep focus with the highlight while navigating results, but never pull
+      // focus out of the input while the user is still typing.
+      if (resultsNode.contains(document.activeElement)) {
+        link.focus({ preventScroll: true });
+      }
+    });
+    resultsNode.addEventListener("mouseleave", function () {
+      lastPointer = null;
+      if (!resultsNode.contains(document.activeElement)) {
+        setActive(null);
+      }
+    });
+    resultsNode.addEventListener("focusin", function (event) {
+      var link = event.target.closest(".search-result");
+      if (link) {
+        setActive(link);
+      }
+    });
+
     input.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         event.preventDefault();
         close(true);
         input.blur();
-      } else if (event.key === "ArrowDown") {
-        var links = resultLinks();
-        if (links.length) {
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (step(event.key === "ArrowDown" ? 1 : -1)) {
           event.preventDefault();
-          focusResult(links[0]);
         }
       }
     });
     resultsNode.addEventListener("keydown", function (event) {
       var links = resultLinks();
-      var index = links.indexOf(document.activeElement);
-      if (index < 0) {
+      if (links.indexOf(document.activeElement) < 0) {
         return;
       }
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        var next = event.key === "ArrowDown" ? index + 1 : index - 1;
-        if (next < 0) {
-          input.focus({ preventScroll: true });
-        } else {
-          focusResult(links[Math.min(links.length - 1, next)]);
-        }
+        step(event.key === "ArrowDown" ? 1 : -1);
       } else if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
         focusResult(links[event.key === "Home" ? 0 : links.length - 1]);
       } else if (event.key === "Escape") {
         event.preventDefault();
-        input.focus({ preventScroll: true });
+        backToInput();
         close(false);
       }
     });

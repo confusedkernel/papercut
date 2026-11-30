@@ -10,7 +10,10 @@
 
   var wide = window.matchMedia("(min-width: 1280px)");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var DURATION = 270;
+  // Longest row animation + max stagger (8 rows x 10ms), plus a 10ms buffer.
+  // Keep in sync with the .is-toc-* animations in toc-timeline.css.
+  var COLLAPSE_DURATION = 270; // 180ms + 80ms
+  var EXPAND_DURATION = 370; // 280ms + 80ms
   var timer = null;
 
   // Stagger index for each row, top to bottom (capped so long ToCs stay snappy).
@@ -33,7 +36,7 @@
     // Force a reflow so a quick back-and-forth resize restarts the animation.
     void toc.offsetWidth;
     toc.classList.add(event.matches ? "is-toc-expanding" : "is-toc-collapsing");
-    timer = setTimeout(clear, DURATION);
+    timer = setTimeout(clear, event.matches ? EXPAND_DURATION : COLLAPSE_DURATION);
   }
 
   if (wide.addEventListener) {
