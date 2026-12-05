@@ -141,14 +141,12 @@
     });
     menu.addEventListener("keydown", function (event) {
       var items = optionItems();
-      var index = items.indexOf(document.activeElement);
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      var next = window.__papercut.moveIndex(event.key, items.indexOf(document.activeElement), items.length);
+      if (next !== null) {
         event.preventDefault();
-        var next = event.key === "ArrowDown" ? index + 1 : index - 1;
-        (items[Math.max(0, Math.min(items.length - 1, next))] || items[0]).focus();
-      } else if (event.key === "Home" || event.key === "End") {
-        event.preventDefault();
-        items[event.key === "Home" ? 0 : items.length - 1].focus();
+        if (items.length) {
+          items[Math.max(0, next)].focus();
+        }
       } else if (event.key === "Escape") {
         event.preventDefault();
         close();

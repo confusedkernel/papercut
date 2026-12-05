@@ -1,92 +1,51 @@
 (function () {
+  // Makes [data-card-href] cards behave like links: click or Enter/Space on the
+  // card navigates, unless the event came from a control inside it or the user is
+  // selecting text. Search results built later (search-core.js) set their own
+  // role/tabindex; the delegated listeners below cover them too.
   var cardSelector = "[data-card-href]";
+  var hasSelection = window.__papercut.hasSelection;
 
   function shouldIgnore(target) {
     return !!target.closest("a, button, input, textarea, select, summary, label, [data-no-card-nav]");
   }
 
-  function hydrateCard(card) {
-    if (!card || card.nodeType !== 1 || card.getAttribute("data-card-nav-ready") === "true") {
+  function getCard(event) {
+    var target = event.target;
+    if (!target || !target.closest || event.defaultPrevented || shouldIgnore(target)) {
+      return null;
+    }
+    var card = target.closest(cardSelector);
+    return card && card.getAttribute("data-card-href") ? card : null;
+  }
+
+  document.querySelectorAll(cardSelector).forEach(function (card) {
+    if (!card.getAttribute("data-card-href")) {
       return;
     }
-
-    var href = card.getAttribute("data-card-href");
-    if (!href) {
-      return;
-    }
-
     if (!card.hasAttribute("role")) {
       card.setAttribute("role", "link");
     }
     if (!card.hasAttribute("tabindex")) {
       card.setAttribute("tabindex", "0");
     }
-    card.setAttribute("data-card-nav-ready", "true");
-  }
-
-  var hasSelection = window.__papercut.hasSelection;
-
-  function navigate(card) {
-    var href = card.getAttribute("data-card-href");
-    if (!href) {
-      return;
-    }
-    window.location.href = href;
-  }
-
-  function getCardTarget(target) {
-    if (!target || !target.closest) {
-      return null;
-    }
-    return target.closest(cardSelector);
-  }
-
-  document.querySelectorAll(cardSelector).forEach(hydrateCard);
+  });
 
   document.addEventListener("click", function (event) {
-    var card = getCardTarget(event.target);
-    if (!card || event.defaultPrevented || shouldIgnore(event.target) || hasSelection()) {
-      return;
+    var card = getCard(event);
+    if (card && !hasSelection()) {
+      window.location.href = card.getAttribute("data-card-href");
     }
-    navigate(card);
   });
 
   document.addEventListener("keydown", function (event) {
-    var card = getCardTarget(event.target);
-    if (!card || event.defaultPrevented || shouldIgnore(event.target)) {
+    var card = getCard(event);
+    if (!card || (event.key !== "Enter" && event.key !== " ")) {
       return;
     }
-
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      if (hasSelection()) {
-        return;
-      }
-      navigate(card);
+    event.preventDefault();
+    if (!hasSelection()) {
+      window.location.href = card.getAttribute("data-card-href");
     }
   });
-
-  if (!("MutationObserver" in window)) {
-    return;
-  }
-
-  var observer = new MutationObserver(function (mutations) {
-    mutations.forEach(function (mutation) {
-      mutation.addedNodes.forEach(function (node) {
-        if (!node || node.nodeType !== 1) {
-          return;
-        }
-
-        if (node.matches && node.matches(cardSelector)) {
-          hydrateCard(node);
-        }
-
-        if (node.querySelectorAll) {
-          node.querySelectorAll(cardSelector).forEach(hydrateCard);
-        }
-      });
-    });
-  });
-
-  observer.observe(document.body, { childList: true, subtree: true });
 })();

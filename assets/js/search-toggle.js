@@ -172,9 +172,11 @@
       input.focus({ preventScroll: true });
     }
 
-    // Arrow keys move from the highlighted result, whether the keyboard or the mouse
-    // put the highlight there. With nothing highlighted, ArrowDown starts at the top.
-    function step(direction) {
+    // Arrow/Home/End keys move from the highlighted result, whether the keyboard or
+    // the mouse put the highlight there. With nothing highlighted, ArrowDown starts
+    // at the top; ArrowUp off the first result returns to the input.
+    // Returns whether the key was handled.
+    function step(key) {
       var links = resultLinks();
       if (!links.length) {
         return false;
@@ -183,18 +185,17 @@
       if (index < 0) {
         index = links.indexOf(document.activeElement);
       }
-      if (index < 0) {
-        if (direction < 0) {
-          return false;
-        }
-        focusResult(links[0]);
-        return true;
+      if (index < 0 && key === "ArrowUp") {
+        return false;
       }
-      var next = index + direction;
+      var next = window.__papercut.moveIndex(key, index, links.length);
+      if (next === null) {
+        return false;
+      }
       if (next < 0) {
         backToInput();
       } else {
-        focusResult(links[Math.min(links.length - 1, next)]);
+        focusResult(links[next]);
       }
       return true;
     }
@@ -237,27 +238,21 @@
         event.preventDefault();
         close(true);
         input.blur();
-      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        if (step(event.key === "ArrowDown" ? 1 : -1)) {
-          event.preventDefault();
-        }
+      } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && step(event.key)) {
+        // Home/End stay with the text cursor while typing.
+        event.preventDefault();
       }
     });
     resultsNode.addEventListener("keydown", function (event) {
-      var links = resultLinks();
-      if (links.indexOf(document.activeElement) < 0) {
+      if (resultLinks().indexOf(document.activeElement) < 0) {
         return;
       }
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        step(event.key === "ArrowDown" ? 1 : -1);
-      } else if (event.key === "Home" || event.key === "End") {
-        event.preventDefault();
-        focusResult(links[event.key === "Home" ? 0 : links.length - 1]);
-      } else if (event.key === "Escape") {
+      if (event.key === "Escape") {
         event.preventDefault();
         backToInput();
         close(false);
+      } else if (step(event.key)) {
+        event.preventDefault();
       }
     });
     form.addEventListener("submit", function (event) {

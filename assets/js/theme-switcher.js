@@ -2,15 +2,10 @@
   var STORAGE_KEY = "papercut-theme";
   var THEMES = ["system", "light", "dark"];
 
+  // The inline script in head.html has already migrated the legacy storage key.
   function getSavedTheme() {
     try {
       var stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
-        stored = localStorage.getItem("cardinal-theme");
-        if (stored) {
-          localStorage.setItem(STORAGE_KEY, stored);
-        }
-      }
       return THEMES.indexOf(stored) >= 0 ? stored : "system";
     } catch (e) {
       return "system";

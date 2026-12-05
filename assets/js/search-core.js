@@ -2,11 +2,12 @@
   var indexRequests = {};
 
   function normalize(value) {
-    var text = String(value || "").toLowerCase();
-    if (text.normalize) {
-      text = text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-    }
-    return text.replace(/\s+/g, " ").trim();
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
   function toArray(value) {
@@ -232,6 +233,8 @@
     card.className =
       "interactive-card grid gap-3 border border-[var(--border)] bg-[var(--bg-alt)] p-4 sm:grid-cols-[120px_1fr] sm:p-5 md:grid-cols-[140px_1fr]";
     card.setAttribute("data-card-href", entry.url);
+    card.setAttribute("role", "link");
+    card.setAttribute("tabindex", "0");
 
     var dateColumn = document.createElement("div");
     dateColumn.className = "search-result__aside text-[0.7rem] uppercase tracking-[0.12em] text-[var(--muted)]";

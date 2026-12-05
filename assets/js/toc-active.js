@@ -173,21 +173,9 @@
     var maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
     targetTop = Math.max(0, Math.min(targetTop, maxScrollTop));
 
-    var behavior = "smooth";
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      behavior = "auto";
-    }
+    var behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
-    if (typeof container.scrollTo === "function") {
-      try {
-        container.scrollTo({ top: targetTop, behavior: behavior });
-        return;
-      } catch (error) {
-        // ignore and fallback to direct assignment for older browsers
-      }
-    }
-
-    container.scrollTop = targetTop;
+    container.scrollTo({ top: targetTop, behavior: behavior });
   }
 
   function setActive(activeLink) {

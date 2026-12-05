@@ -168,16 +168,16 @@
     try {
       var theme = localStorage.getItem("papercut-theme");
       if (theme === null) {
+        // One-time migration from the theme's old storage key.
         theme = localStorage.getItem("cardinal-theme");
+        if (theme !== null) {
+          localStorage.setItem("papercut-theme", theme);
+        }
       }
       if (theme === "light" || theme === "dark") {
         document.documentElement.setAttribute("data-theme", theme);
-      } else {
-        document.documentElement.removeAttribute("data-theme");
       }
-    } catch (e) {
-      document.documentElement.removeAttribute("data-theme");
-    }
+    } catch (e) {}
   })();
 </script>
 
