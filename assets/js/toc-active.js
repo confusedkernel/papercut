@@ -210,49 +210,22 @@
     setActive(current);
   }
 
-  if ("IntersectionObserver" in window) {
-    var visible = new Set();
-
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          var id = entry.target.id;
-          if (!id) {
-            return;
-          }
-          if (entry.isIntersecting) {
-            visible.add(id);
-          } else {
-            visible.delete(id);
-          }
-        });
-
-        var active = null;
-        for (var i = items.length - 1; i >= 0; i -= 1) {
-          if (visible.has(items[i].heading.id)) {
-            active = items[i].link;
-            break;
-          }
-        }
-
-        if (active) {
-          setActive(active);
-        } else {
-          findActiveByScroll();
-        }
-      },
-      {
-        rootMargin: "-20% 0px -65% 0px",
-        threshold: [0, 1],
-      }
-    );
-
-    items.forEach(function (item) {
-      observer.observe(item.heading);
+  // Single source of truth for the active heading. (A separate
+  // IntersectionObserver with a different trigger line used to fight this
+  // handler, making the highlight flicker between adjacent headings.)
+  var ticking = false;
+  function onScroll() {
+    if (ticking) {
+      return;
+    }
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      ticking = false;
+      findActiveByScroll();
     });
   }
 
-  window.addEventListener("scroll", findActiveByScroll, { passive: true });
-  window.addEventListener("resize", findActiveByScroll);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
   findActiveByScroll();
 })();
